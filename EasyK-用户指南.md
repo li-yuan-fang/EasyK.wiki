@@ -345,9 +345,6 @@ reorder <ID> - 重新点歌
   "debug": false,
   "temp_folder": "temp",
   "allow_volume": true,
-  "cookies": {
-    "bili": []
-  },
   "web": {
     "port": 8086,
     "key": "",
@@ -366,33 +363,34 @@ reorder <ID> - 重新点歌
     "event_default_expire": 900,
     "event_max_expire": 3600,
     "event_notify_fails": 5,
-    "strict_permission": false
+    "strict_permission": false,
+    "prevent_continue_range": 4.0
   },
   "clean_exit": true
 }
 ```
 
-| 名称                        | 含义                                           | 默认值             |
-|:-------------------------:|:--------------------------------------------:|:---------------:|
-| debug                     | Debug模式（打印Debug信息）                           | false           |
-| temp_folder               | 缓存目录名称                                       | temp            |
-| allow_volume              | 允许用户更改系统音量                                   | true            |
-| cookies                   | 储存的Cookie（暂时无用）                              |                 |
-| web.port                  | HTTP服务器端口                                    | 8086            |
-| web.key                   | 授权码                                          | （空）             |
-| web.upload.chunk_size     | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑）                 | 1048576（1MB）    |
-| web.upload.expire         | 上传视频会话有效期（单位为时刻，1e7时刻=1s）                    | 1200000000（2分钟） |
-| web.upload.clean_interval | 清理无效会话循环周期（单位：ms）                            | 10000（10s）      |
-| web.upload.flush_count    | 每次提交更改的分块数                                   | 10              |
-| dlna.uuid                 | DLNA设备UUID                                   | （自动生成）          |
-| dlna.ssdp_notify_interval | SSDP广播间隔（单位：ms）                              | 1000            |
-| dlna.ssdp_max_age         | SSDP信息最大寿命                                   | 66              |
-| dlna.event_interval       | 事件广播周期（单位：ms）                                | 1000            |
-| dlna.event_default_expire | 事件订阅过期时间（单位：s）                               | 900             |
-| dlna.event_max_expire     | 事件订阅最大过期时间（单位：s） | 3600            |
-| dlna.event_notify_fails   | 事件推送最大容许连续错误次数（超过则取消订阅）                      | 5               |
-| dlna.strict_permission    | 投屏权限严格模式                                     | false           |
-| clean_exit                | 退出点歌系统时清理缓存                                  | true            |
+| 名称                          | 含义                                                  | 默认值             |
+|:---------------------------:|:---------------------------------------------------:|:---------------:|
+| debug                       | Debug模式（打印Debug信息）                                  | false           |
+| temp_folder                 | 缓存目录名称                                              | temp            |
+| allow_volume                | 允许用户更改系统音量                                          | true            |
+| web.port                    | HTTP服务器端口                                           | 8086            |
+| web.key                     | 授权码                                                 | （空）             |
+| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑）                        | 1048576（1MB）    |
+| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）                           | 1200000000（2分钟） |
+| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）                                   | 10000（10s）      |
+| web.upload.flush_count      | 每次提交更改的分块数                                          | 10              |
+| dlna.uuid                   | DLNA设备UUID                                          | （自动生成）          |
+| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）                                     | 1000            |
+| dlna.ssdp_max_age           | SSDP信息最大寿命                                          | 66              |
+| dlna.event_interval         | 事件广播周期（单位：ms）                                       | 1000            |
+| dlna.event_default_expire   | 事件订阅过期时间（单位：s）                                      | 900             |
+| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）                                    | 3600            |
+| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）                             | 5               |
+| dlna.strict_permission      | 投屏权限严格模式                                            | false           |
+| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能） | 4.0             |
+| clean_exit                  | 退出点歌系统时清理缓存                                         | true            |
 
 # 5 其他
 
