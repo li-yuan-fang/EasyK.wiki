@@ -24,7 +24,7 @@
 
 
 
-**打开点歌二维码可以使用```qr```指令（[qr指令说明](#325-qr)）**
+**打开点歌二维码可以使用```qr```指令（[qr指令说明](#326-qr)）**
 
 > 推荐使用 Chrome 打开
 
@@ -50,6 +50,10 @@
 
 > 已测试bilibili、投屏大师、网易云、QQ音乐、酷狗可以正常投屏
 
+**关于DLNA音乐模式的说明**
+
+当投屏的流媒体资源为纯音频流时，会自动开启DLNA音乐模式，即启用内置网页音乐播放器作为图像资源。
+
 # 2 鉴权机制
 
 ## 2.1 基本鉴权机制
@@ -74,7 +78,7 @@
 
 当处于```严格模式```时，只有点歌人可以在轮到自己的歌的时候投屏。
 
-投屏权限默认为```普通模式```，可以通过使用```strict```指令（[strict指令说明](#326-strict)）或修改[配置文件](#4-配置文件)来设置。
+投屏权限默认为```普通模式```，可以通过使用```strict```指令（[strict指令说明](#327-strict)）或修改[配置文件](#4-配置文件)来设置。
 
 > **注意：开启严格模式时请不要随意重连WiFi，严格模式通过点歌时的IP地址来识别点歌人，如重连WiFi导致IP改变，则无法投屏。**
 
@@ -86,12 +90,15 @@
 help - 帮助
 
 #系统指令
+port [端口] - 显示/设置HTTP服务器端口
 pass [授权码] - 设置/清除授权码
 bili - 登录bilibili
 clean [all] - 清理缓存
 lock - 更改播放器置顶锁定状态
 qr [auto/list/hide/网卡GUID/网卡MAC] [inside/outside] - 显示/隐藏点歌二维码
 strict [true/false] - 设置投屏权限是否严格
+plugin <插件ID> [参数..] - 运行插件指令
+pull - 重新拉取音乐信息(仅限DLNA音乐模式)
 reset [now] - 点歌系统复位
 exit - 退出
 
@@ -113,7 +120,17 @@ reorder <ID> - 重新点歌
 
 ## 3.2 系统指令
 
-### 3.2.1 pass
+### 3.2.1 port
+
+```port [端口]```
+
+若填写```端口```，则更新HTTP服务器端口并重启HTTP服务器。
+
+若不填写```端口```，则显示当前HTTP服务器端口号。
+
+**注意：更改授权码后，二维码不会自动更新，请使用qr指令更新二维码**
+
+### 3.2.2 pass
 
 ```pass [授权码]```
 
@@ -123,7 +140,7 @@ reorder <ID> - 重新点歌
 
 **注意：更改授权码后，二维码不会自动更新，请使用qr指令更新二维码**
 
-### 3.2.2 bili
+### 3.2.3 bili
 
 ```bili```
 
@@ -133,7 +150,7 @@ reorder <ID> - 重新点歌
 
 **注意：登录后会需要将播放器复位，所以建议在开始点歌前登录**
 
-### 3.2.3 clean
+### 3.2.4 clean
 
 ```clean [all]```
 
@@ -141,7 +158,7 @@ reorder <ID> - 重新点歌
 
 若不填写，则只清理缓存目录下不会用到的文件。
 
-### 3.2.4 lock
+### 3.2.5 lock
 
 ```lock```
 
@@ -149,7 +166,7 @@ reorder <ID> - 重新点歌
 
 若锁定，则播放器窗口始终置于屏幕最顶层。
 
-### 3.2.5 qr
+### 3.2.6 qr
 
 ```qr [auto/list/hide/网卡GUID/网卡MAC] [inside/outside]```
 
@@ -161,13 +178,13 @@ reorder <ID> - 重新点歌
 
 如果只有一个物理网卡在上网，一般都能自动识别
 
-| 主要网卡识别方式 | 含义                                        | 示例                                     |
-|:--------:|:-----------------------------------------:|:--------------------------------------:|
-| auto     | 自动识别                                      |                                        |
-| list     | 打印网卡列表                                    |                                        |
-| hide     | 隐藏二维码                                     |                                        |
+| 主要网卡识别方式 | 含义            | 示例                                     |
+|:--------:|:-------------:|:--------------------------------------:|
+| auto     | 自动识别          |                                        |
+| list     | 打印网卡列表        |                                        |
+| hide     | 隐藏二维码         |                                        |
 | 网卡GUID   | （网卡的GUID是唯一的） | {7071D863-433D-4E95-B70E-09E5354AE8ED} |
-| 网卡MAC    | （网卡的MAC不一定唯一）                             | 38\:7A\:0E\:00\:00\:00                 |
+| 网卡MAC    | （网卡的MAC不一定唯一） | 38\:7A\:0E\:00\:00\:00                 |
 
 
 
@@ -183,9 +200,11 @@ reorder <ID> - 重新点歌
 
 ![outside模式](https://github.com/li-yuan-fang/EasyK/blob/master/docs/assets/3-2.png)
 
-### 3.2.6 strict
+### 3.2.7 strict
 
 ```strict [true/false]```
+
+```
 
 设置[投屏权限](#22-投屏权限)是否为```严格模式```。
 
@@ -193,7 +212,23 @@ reorder <ID> - 重新点歌
 
 若填写，则更新投屏权限。
 
-### 3.2.7 reset
+### 3.2.8 plugin
+
+```plugin <插件ID> [参数..]```
+
+具体用途取决于插件。
+
+### 3.2.9 pull
+
+```pull```
+
+指令仅在DLNA音乐模式下生效。
+
+使内置音乐播放器重新拉取音乐信息。
+
+一般用于控制台更新歌词配置后重新拉取歌词。
+
+### 3.2.10 reset
 
 ```reset [now]```
 
@@ -203,7 +238,7 @@ reorder <ID> - 重新点歌
 
 若不填写，则等待当前正在播放的歌曲播放完毕再复位。
 
-### 3.2.8 exit
+### 3.2.11 exit
 
 ```exit```
 
@@ -292,7 +327,10 @@ reorder <ID> - 重新点歌
   "temp_folder": "temp",
   "allow_volume": true,
   "web": {
+    "auto_debug": true,
     "port": 8086,
+    "auto_port_min": 7000,
+    "auto_port_max": 9999,
     "key": "",
     "upload": {
       "chunk_size": 1048576,
@@ -308,37 +346,64 @@ reorder <ID> - 重新点歌
     "event_interval": 1000,
     "event_default_expire": 900,
     "event_max_expire": 3600,
-    "event_notify_fails": 5,
+    "event_notify_fails": 3,
     "strict_permission": false,
-    "prevent_continue_range": 4.0
+    "prevent_continue_range": 4.0,
+    "lyric_colorful": true,
+    "lyric_highlight": true
+  },
+  "plugins": {},
+  "plugin_common": {
+    "kana": true,
+    "translated": true,
+    "roma": false
   },
   "clean_exit": true
 }
 ```
 
-| 名称                          | 含义                           | 默认值             |
-|:---------------------------:|:----------------------------:|:---------------:|
-| debug                       | Debug模式（打印Debug信息）           | false           |
-| temp_folder                 | 缓存目录名称                       | temp            |
-| allow_volume                | 允许用户更改系统音量                   | true            |
-| web.port                    | HTTP服务器端口                    | 8086            |
-| web.key                     | 授权码                          | （空）             |
-| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑） | 1048576（1MB）    |
-| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）    | 1200000000（2分钟） |
-| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）            | 10000（10s）      |
-| web.upload.flush_count      | 每次提交更改的分块数                   | 10              |
-| dlna.uuid                   | DLNA设备UUID                   | （自动生成）          |
-| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）              | 1000            |
-| dlna.ssdp_max_age           | SSDP信息最大寿命                   | 66              |
-| dlna.event_interval         | 事件广播周期（单位：ms）                | 1000            |
-| dlna.event_default_expire   | 事件订阅过期时间（单位：s）               | 900             |
-| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）             | 3600            |
-| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）      | 5               |
-| dlna.strict_permission      | 投屏权限严格模式                     | false           |
-| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能）      | 4.0             |
-| clean_exit                  | 退出点歌系统时清理缓存                  | true            |
+| 名称                          | 含义                           | 默认值                           |
+|:---------------------------:|:----------------------------:|:-----------------------------:|
+| debug                       | Debug模式（打印Debug信息）           | false                         |
+| temp_folder                 | 缓存目录名称                       | temp                          |
+| allow_volume                | 允许用户更改系统音量                   | true                          |
+| web.auto_debug              | HTTP服务器自动除错功能                | true                          |
+| web.port                    | HTTP服务器端口                    | 8086                          |
+| web.auto_port_min           | 自动查找HTTP端口时的下限               | 7000                          |
+| web.auto_port_max           | 自动查找HTTP端口时的上限               | 9999                          |
+| web.key                     | 授权码                          | （空）                           |
+| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑） | 1048576（1MB）                  |
+| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）    | 1200000000（2分钟）               |
+| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）            | 10000（10s）                    |
+| web.upload.flush_count      | 每次提交更改的分块数                   | 10                            |
+| dlna.uuid                   | DLNA设备UUID                   | （自动生成）                        |
+| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）              | 1000                          |
+| dlna.ssdp_max_age           | SSDP信息最大寿命                   | 66                            |
+| dlna.event_interval         | 事件广播周期（单位：ms）                | 1000                          |
+| dlna.event_default_expire   | 事件订阅过期时间（单位：s）               | 900                           |
+| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）             | 3600                          |
+| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）      | 3 |
+| dlna.strict_permission      | 投屏权限严格模式                     | false                         |
+| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能）      | 4.0                           |
+| dlna.lyric_colorful         | 滚动歌词自动着色（DLNA音乐模式）           | true                          |
+| dlna.lyric_highlight        | 滚动歌词颜色高亮校正（如果觉得歌词颜色太晃眼可以关掉）  | true                          |
+| plugins                     | 插件配置（取决于插件）                  |                               |
+| plugin_common.kana          | 是否显示假名（DLNA音乐模式）             | true                          |
+| plugin_common.translated    | 是否显示翻译（DLNA音乐模式）             | true                          |
+| plugin_common.roma          | 是否显示罗马音（DLNA音乐模式）            | true                          |
+| clean_exit                  | 退出点歌系统时清理缓存                  | true                          |
 
 # 5 其他
+
+## 5.1 关于管理员权限
+
+管理员权限主要用于开启HTTP服务器端口及HTTP服务器自动除错功能。
+
+> HTTP服务器自动除错功能主要包括调整Hyper-V保留端口段、重启WinNAT服务和自动查找可用端口
+
+> 关于端口占用问题可参考[这篇](https://www.cnblogs.com/Ricklee/p/17901361.html)
+
+## 5.2 特别说明
 
 开发比较仓促，Bug肯定是很多的。
 
