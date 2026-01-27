@@ -148,7 +148,7 @@ reorder <ID> - 重新点歌
 
 推荐选择```公共网络环境```登录。
 
-**注意：登录后会需要将播放器复位，所以建议在开始点歌前登录**
+**对于Win7特供版：登录后会需要将播放器复位，所以建议在开始点歌前登录**
 
 ### 3.2.4 clean
 
@@ -323,6 +323,7 @@ reorder <ID> - 重新点歌
 {
   "debug": false,
   "temp_folder": "temp",
+  "keep_login": true,
   "allow_volume": true,
   "web": {
     "auto_debug": true,
@@ -360,36 +361,37 @@ reorder <ID> - 重新点歌
 }
 ```
 
-| 名称                          | 含义                           | 默认值                           |
-|:---------------------------:|:----------------------------:|:-----------------------------:|
-| debug                       | Debug模式（打印Debug信息）           | false                         |
-| temp_folder                 | 缓存目录名称                       | temp                          |
-| allow_volume                | 允许用户更改系统音量                   | true                          |
-| web.auto_debug              | HTTP服务器自动除错功能                | true                          |
-| web.port                    | HTTP服务器端口                    | 8086                          |
-| web.auto_port_min           | 自动查找HTTP端口时的下限               | 7000                          |
-| web.auto_port_max           | 自动查找HTTP端口时的上限               | 9999                          |
-| web.key                     | 授权码                          | （空）                           |
-| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑） | 1048576（1MB）                  |
-| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）    | 1200000000（2分钟）               |
-| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）            | 10000（10s）                    |
-| web.upload.flush_count      | 每次提交更改的分块数                   | 10                            |
-| dlna.uuid                   | DLNA设备UUID                   | （自动生成）                        |
-| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）              | 1000                          |
-| dlna.ssdp_max_age           | SSDP信息最大寿命                   | 66                            |
-| dlna.event_interval         | 事件广播周期（单位：ms）                | 1000                          |
-| dlna.event_default_expire   | 事件订阅过期时间（单位：s）               | 900                           |
-| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）             | 3600                          |
-| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）      | 3 |
-| dlna.strict_permission      | 投屏权限严格模式                     | false                         |
-| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能）      | 4.0                           |
-| dlna.lyric_colorful         | 滚动歌词自动着色（DLNA音乐模式）           | true                          |
-| dlna.lyric_highlight        | 滚动歌词颜色高亮校正（如果觉得歌词颜色太晃眼可以关掉）  | true                          |
-| plugins                     | 插件配置（取决于插件）                  |                               |
-| plugin_common.kana          | 是否显示假名（DLNA音乐模式）             | true                          |
-| plugin_common.translated    | 是否显示翻译（DLNA音乐模式）             | true                          |
-| plugin_common.roma          | 是否显示罗马音（DLNA音乐模式）            | true                          |
-| clean_exit                  | 退出点歌系统时清理缓存                  | true                          |
+| 名称                          | 含义                           | 默认值             |
+|:---------------------------:|:----------------------------:|:---------------:|
+| debug                       | Debug模式（打印Debug信息）           | false           |
+| temp_folder                 | 缓存目录名称                       | temp            |
+| keep_login                  | 保存登录状态                       | true            |
+| allow_volume                | 允许用户更改系统音量                   | true            |
+| web.auto_debug              | HTTP服务器自动除错功能                | true            |
+| web.port                    | HTTP服务器端口                    | 8086            |
+| web.auto_port_min           | 自动查找HTTP端口时的下限               | 7000            |
+| web.auto_port_max           | 自动查找HTTP端口时的上限               | 9999            |
+| web.key                     | 授权码                          | （空）             |
+| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑） | 1048576（1MB）    |
+| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）    | 1200000000（2分钟） |
+| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）            | 10000（10s）      |
+| web.upload.flush_count      | 每次提交更改的分块数                   | 10              |
+| dlna.uuid                   | DLNA设备UUID                   | （自动生成）          |
+| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）              | 1000            |
+| dlna.ssdp_max_age           | SSDP信息最大寿命                   | 66              |
+| dlna.event_interval         | 事件广播周期（单位：ms）                | 1000            |
+| dlna.event_default_expire   | 事件订阅过期时间（单位：s）               | 900             |
+| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）             | 3600            |
+| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）      | 3               |
+| dlna.strict_permission      | 投屏权限严格模式                     | false           |
+| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能）      | 4.0             |
+| dlna.lyric_colorful         | 滚动歌词自动着色（DLNA音乐模式）           | true            |
+| dlna.lyric_highlight        | 滚动歌词颜色高亮校正（如果觉得歌词颜色太晃眼可以关掉）  | true            |
+| plugins                     | 插件配置（取决于插件）                  |                 |
+| plugin_common.kana          | 是否显示假名（DLNA音乐模式）             | true            |
+| plugin_common.translated    | 是否显示翻译（DLNA音乐模式）             | true            |
+| plugin_common.roma          | 是否显示罗马音（DLNA音乐模式）            | true            |
+| clean_exit                  | 退出点歌系统时清理缓存                  | true            |
 
 # 5 其他
 
