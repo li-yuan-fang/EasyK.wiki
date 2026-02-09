@@ -7,11 +7,11 @@
 ![启动界面](https://github.com/li-yuan-fang/EasyK/blob/master/docs/assets/1-1.png)
 
 > 默认HTTP服务器端口为```8086```
-
+> 
 > 如服务器端口被占用，默认会自动尝试解决占用问题
-
+> 
 > 若无法自动解决，可手动修改配置文件或使用```port```指令（[port指令说明](#321-port)）
-
+> 
 > 可参考[配置文件修改指南](#4-配置文件)
 
 
@@ -19,7 +19,7 @@
 将播放器窗口拖拽到需要展开的屏幕上，点击```部署```按钮即可。
 
 > 推荐使用多屏扩展模式
-
+> 
 > 可以将播放器放置在HDMI外屏（如KTV的设备）上，本机主屏幕可以做其他用途
 
 ![多屏扩展模式](https://github.com/li-yuan-fang/EasyK/blob/master/docs/assets/1-3.png)
@@ -29,9 +29,9 @@
 **打开点歌二维码可以使用```qr```指令（[qr指令说明](#326-qr)）**
 
 > 推荐使用 Chrome 打开
-
+> 
 > 当然想偷懒可以直接用微信，只是读取不了剪贴板
-
+> 
 > 已知小米浏览器上传视频速度特别慢
 
 ## 1.2 点歌方式
@@ -47,6 +47,8 @@
 - bilibili：填BV号点歌，不需要手机上传任何内容
 
 > 推荐先使用```bili```指令登录B站账号
+> 
+> 多集的视频支持选集，按此格式填写BV号即可➡️```<BV号>?P=<集序号>```
 
 - 投屏：DLNA投屏方式，和纯K的一样
 
@@ -70,9 +72,11 @@
 
 ## 2.2 投屏权限
 
-考虑到可能存在的误投屏导致切歌的情况，所以当前播放的[点歌方式](#12-点歌方式)如果不是```投屏```的话，则使用```403 Forbidden```拒绝投屏请求。
+考虑到可能存在的误投屏导致切歌的情况，所以当前播放的[点歌方式](#12-点歌方式)如果不是```投屏```的话，则忽略投屏请求。
 
-> QQ音乐和酷狗似乎会将拒绝请求的设备从设备列表中移除，需要重启解决
+> 从v1.0.3版本开始不再使用```403 Forbidden```直接拒绝请求
+> 
+> 解决了QQ音乐和酷狗音乐强行拒绝投屏导致直接不认设备的问题
 
 
 
@@ -324,7 +328,11 @@ reorder <ID> - 重新点歌
   "debug": false,
   "temp_folder": "temp",
   "keep_login": true,
-  "allow_volume": true,
+  "audio": {
+    "dummy_audio": true,
+    "allow_update_sys_vol": true,
+    "allow_accompaniment": false
+  },
   "web": {
     "auto_debug": true,
     "port": 8086,
@@ -361,37 +369,39 @@ reorder <ID> - 重新点歌
 }
 ```
 
-| 名称                          | 含义                           | 默认值             |
-|:---------------------------:|:----------------------------:|:---------------:|
-| debug                       | Debug模式（打印Debug信息）           | false           |
-| temp_folder                 | 缓存目录名称                       | temp            |
-| keep_login                  | 保存登录状态                       | true            |
-| allow_volume                | 允许用户更改系统音量                   | true            |
-| web.auto_debug              | HTTP服务器自动除错功能                | true            |
-| web.port                    | HTTP服务器端口                    | 8086            |
-| web.auto_port_min           | 自动查找HTTP端口时的下限               | 7000            |
-| web.auto_port_max           | 自动查找HTTP端口时的上限               | 9999            |
-| web.key                     | 授权码                          | （空）             |
-| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑） | 1048576（1MB）    |
-| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）    | 1200000000（2分钟） |
-| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）            | 10000（10s）      |
-| web.upload.flush_count      | 每次提交更改的分块数                   | 10              |
-| dlna.uuid                   | DLNA设备UUID                   | （自动生成）          |
-| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）              | 1000            |
-| dlna.ssdp_max_age           | SSDP信息最大寿命                   | 66              |
-| dlna.event_interval         | 事件广播周期（单位：ms）                | 1000            |
-| dlna.event_default_expire   | 事件订阅过期时间（单位：s）               | 900             |
-| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）             | 3600            |
-| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）      | 3               |
-| dlna.strict_permission      | 投屏权限严格模式                     | false           |
-| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能）      | 4.0             |
-| dlna.lyric_colorful         | 滚动歌词自动着色（DLNA音乐模式）           | true            |
-| dlna.lyric_highlight        | 滚动歌词颜色高亮校正（如果觉得歌词颜色太晃眼可以关掉）  | true            |
-| plugins                     | 插件配置（取决于插件）                  |                 |
-| plugin_common.kana          | 是否显示假名（DLNA音乐模式）             | true            |
-| plugin_common.translated    | 是否显示翻译（DLNA音乐模式）             | true            |
-| plugin_common.roma          | 是否显示罗马音（DLNA音乐模式）            | true            |
-| clean_exit                  | 退出点歌系统时清理缓存                  | true            |
+| 名称                          | 含义                             | 默认值             |
+|:---------------------------:|:------------------------------:|:---------------:|
+| debug                       | Debug模式（打印Debug信息）             | false           |
+| temp_folder                 | 缓存目录名称                         | temp            |
+| keep_login                  | 保存登录状态                         | true            |
+| audio.dummy_audio           | 托管音频模式(开启后可以统一托管音频，如果觉得卡顿可以关掉) | true            |
+| audio.allow_update_sys_vol  | 是否允许更改系统音量                     | true            |
+| audio.allow_accompaniment   | 自动伴唱(开发中功能，请暂时不要开启)            | false           |
+| web.auto_debug              | HTTP服务器自动除错功能                  | true            |
+| web.port                    | HTTP服务器端口                      | 8086            |
+| web.auto_port_min           | 自动查找HTTP端口时的下限                 | 7000            |
+| web.auto_port_max           | 自动查找HTTP端口时的上限                 | 9999            |
+| web.key                     | 授权码                            | （空）             |
+| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑）   | 1048576（1MB）    |
+| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）      | 1200000000（2分钟） |
+| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）              | 10000（10s）      |
+| web.upload.flush_count      | 每次提交更改的分块数                     | 10              |
+| dlna.uuid                   | DLNA设备UUID                     | （自动生成）          |
+| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）                | 1000            |
+| dlna.ssdp_max_age           | SSDP信息最大寿命                     | 66              |
+| dlna.event_interval         | 事件广播周期（单位：ms）                  | 1000            |
+| dlna.event_default_expire   | 事件订阅过期时间（单位：s）                 | 900             |
+| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）               | 3600            |
+| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）        | 3               |
+| dlna.strict_permission      | 投屏权限严格模式                       | false           |
+| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能）        | 4.0             |
+| dlna.lyric_colorful         | 滚动歌词自动着色（DLNA音乐模式）             | true            |
+| dlna.lyric_highlight        | 滚动歌词颜色高亮校正（如果觉得歌词颜色太晃眼可以关掉）    | true            |
+| plugins                     | 插件配置（取决于插件）                    |                 |
+| plugin_common.kana          | 是否显示假名（DLNA音乐模式）               | true            |
+| plugin_common.translated    | 是否显示翻译（DLNA音乐模式）               | true            |
+| plugin_common.roma          | 是否显示罗马音（DLNA音乐模式）              | true            |
+| clean_exit                  | 退出点歌系统时清理缓存                    | true            |
 
 # 5 其他
 
@@ -400,7 +410,7 @@ reorder <ID> - 重新点歌
 管理员权限主要用于开启HTTP服务器端口及HTTP服务器自动除错功能。
 
 > HTTP服务器自动除错功能主要包括调整Hyper-V保留端口段、重启WinNAT服务和自动查找可用端口
-
+> 
 > 关于端口占用问题可参考[这篇](https://www.cnblogs.com/Ricklee/p/17901361.html)
 
 ## 5.2 特别说明
