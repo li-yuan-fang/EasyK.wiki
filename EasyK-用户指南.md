@@ -26,13 +26,19 @@
 
 
 
-**打开点歌二维码可以使用```qr```指令（[qr指令说明](#326-qr)）**
+**⚠️点歌网站是部署在局域网的，在点歌之前请确认所使用的点歌设备(比如手机)，和运行EasyK的计算机连接到同一局域网**
 
+
+
+**打开/关闭点歌二维码可以使用```qr```指令（[qr指令说明](#326-qr)）**
+
+> 从1.1.0版本开始默认部署时立刻打开二维码（可以在[配置文件](#4-配置文件)中关闭）
+> 
 > 推荐使用 Chrome 打开
 > 
 > 当然想偷懒可以直接用微信，只是读取不了剪贴板
 > 
-> 已知小米浏览器上传视频速度特别慢
+> 另外，已知小米浏览器上传视频速度特别慢
 
 ## 1.2 点歌方式
 
@@ -58,6 +64,62 @@
 
 当投屏的流媒体资源为纯音频流时，会自动开启DLNA音乐模式，即启用内置网页音乐播放器作为图像资源。
 
+## 1.3 控制面板使用说明
+
+![控制面板](https://github.com/li-yuan-fang/EasyK/blob/master/docs/assets/1-4.png)
+
+### 1.3.1 实时伴奏功能
+
+实时伴奏功能是通过实时算法进行人声去除实现的，对于计算机性能有一定的要求。
+
+实时伴奏提供了```傅里叶变换时频分析法``` **(默认)** 和 ```中置声道快速削除``` 两种实现。
+
+> 当伴奏延迟比较明显时可以在配置文件中禁用```use_fourier_transform```以采用```中置声道快速削除```。
+
+实时伴奏在技术上依赖于```音频托管```功能，所以当启用```实时伴奏```时将自动开启```音频托管```功能。
+
+> 当然音频托管必然会带来延迟，当延迟比较明显时建议在配置文件中关闭```dummy_audio```和```allow_accompaniment```以禁用音频托管。
+
+### 1.3.2 歌词相关功能
+
+控制面板上和歌词相关的功能，如```显示假名```、```歌词偏移```等是只在DLNA音乐模式下生效的。
+
+
+
+歌词偏移功能可以让歌词提前/延后通过显示。
+
+![歌词偏移](https://github.com/li-yuan-fang/EasyK/blob/master/docs/assets/1-5.png)
+
+**点击红框位置可以直接输入偏移的数值**
+
+> 正数为提前 负数为延迟
+
+### 1.3.3 用户凭据
+
+用户凭据是指```用户名```和```授权码```。
+
+> 具体鉴权机制可参考[下一节](#21-基本鉴权机制)。
+
+**```用户名```建议每个设备采用不同的用户名。**
+
+> ```用户名```对上传视频点歌功能影响较大，请尽量保证一设备一用户名。
+> 
+> 但是最少每个人的用户名不一样，否则上传视频可能失败。
+
+## 1.4 一些常见问题
+
+### 1.4.1 首次使用时出现黑屏
+
+EasyK内置浏览器为CefSharp，计算机开机后首次运行CefSharp时需要加载，所以会有一段时间的黑屏，暂时无法解决。
+
+### 1.4.2 bilibili有时候无法自动播放
+
+**自1.1.0版本起，该问题仅会在Win7特供版上出现**
+
+由于Chromium框架策略阻止自动播放，故需要模拟点击才能实现自动播放视频。
+
+有时候模拟点击可能失败，需要手动播放。
+
 # 2 鉴权机制
 
 ## 2.1 基本鉴权机制
@@ -68,7 +130,7 @@
 
 > 当然，如果授权码设置为空，则不检查权限
 
-```授权码```可以通过```pass```指令或者修改[配置文件](#4-配置文件)来设置。
+```授权码```可以通过```pass```指令（[pass指令说明](#322-pass)）或者修改[配置文件](#4-配置文件)来设置。
 
 ## 2.2 投屏权限
 
@@ -134,8 +196,6 @@ reorder <ID> - 重新点歌
 
 若不填写```端口```，则显示当前HTTP服务器端口号。
 
-**注意：更改授权码后，二维码不会自动更新，请使用qr指令更新二维码**
-
 ### 3.2.2 pass
 
 ```pass [授权码]```
@@ -143,8 +203,6 @@ reorder <ID> - 重新点歌
 若填写```授权码```，则更新授权码。
 
 若不填写```授权码```，则清除授权码（即切换到无需授权的状态）。
-
-**注意：更改授权码后，二维码不会自动更新，请使用qr指令更新二维码**
 
 ### 3.2.3 bili
 
@@ -325,13 +383,17 @@ reorder <ID> - 重新点歌
 
 ```json
 {
-  "debug": false,
+  "debug": true,
   "temp_folder": "temp",
   "keep_login": true,
+  "auto_show_qr": true,
   "audio": {
     "dummy_audio": true,
     "allow_update_sys_vol": true,
-    "allow_accompaniment": false
+    "allow_accompaniment": true,
+    "use_fourier_transform": true,
+    "accompaniment_reduction_factor": 0.9,
+    "auto_reset_accompaniment": true
   },
   "web": {
     "auto_debug": true,
@@ -340,6 +402,7 @@ reorder <ID> - 重新点歌
     "auto_port_max": 9999,
     "key": "",
     "upload": {
+      "max_upload_size": -1,
       "chunk_size": 1048576,
       "expire": 1200000000,
       "clean_interval": 10000,
@@ -350,16 +413,18 @@ reorder <ID> - 重新点歌
     "uuid": "",
     "ssdp_notify_interval": 1000,
     "ssdp_max_age": 66,
-    "event_interval": 1000,
+    "event_interval": 100,
     "event_default_expire": 900,
     "event_max_expire": 3600,
-    "event_notify_fails": 3,
-    "strict_permission": false,
+    "event_notify_fails": 5,
+    "strict_permission": true,
     "prevent_continue_range": 4.0,
     "lyric_colorful": true,
-    "lyric_highlight": true
+    "lyric_highlight": true,
+    "auto_reset_offset": true
   },
-  "plugins": {},
+  "plugins": {
+  },
   "plugin_common": {
     "kana": true,
     "translated": true,
@@ -369,39 +434,45 @@ reorder <ID> - 重新点歌
 }
 ```
 
-| 名称                          | 含义                             | 默认值             |
-|:---------------------------:|:------------------------------:|:---------------:|
-| debug                       | Debug模式（打印Debug信息）             | false           |
-| temp_folder                 | 缓存目录名称                         | temp            |
-| keep_login                  | 保存登录状态                         | true            |
-| audio.dummy_audio           | 托管音频模式(开启后可以统一托管音频，如果觉得卡顿可以关掉) | true            |
-| audio.allow_update_sys_vol  | 是否允许更改系统音量                     | true            |
-| audio.allow_accompaniment   | 自动伴唱(开发中功能，请暂时不要开启)            | false           |
-| web.auto_debug              | HTTP服务器自动除错功能                  | true            |
-| web.port                    | HTTP服务器端口                      | 8086            |
-| web.auto_port_min           | 自动查找HTTP端口时的下限                 | 7000            |
-| web.auto_port_max           | 自动查找HTTP端口时的上限                 | 9999            |
-| web.key                     | 授权码                            | （空）             |
-| web.upload.chunk_size       | 上传视频分块大小（单位为字节，需要同步调整前端分块逻辑）   | 1048576（1MB）    |
-| web.upload.expire           | 上传视频会话有效期（单位为时刻，1e7时刻=1s）      | 1200000000（2分钟） |
-| web.upload.clean_interval   | 清理无效会话循环周期（单位：ms）              | 10000（10s）      |
-| web.upload.flush_count      | 每次提交更改的分块数                     | 10              |
-| dlna.uuid                   | DLNA设备UUID                     | （自动生成）          |
-| dlna.ssdp_notify_interval   | SSDP广播间隔（单位：ms）                | 1000            |
-| dlna.ssdp_max_age           | SSDP信息最大寿命                     | 66              |
-| dlna.event_interval         | 事件广播周期（单位：ms）                  | 1000            |
-| dlna.event_default_expire   | 事件订阅过期时间（单位：s）                 | 900             |
-| dlna.event_max_expire       | 事件订阅最大过期时间（单位：s）               | 3600            |
-| dlna.event_notify_fails     | 事件推送最大容许连续错误次数（超过则取消订阅）        | 3               |
-| dlna.strict_permission      | 投屏权限严格模式                       | false           |
-| dlna.prevent_continue_range | 倒数多少秒内禁止修改源路径（用于阻止连播功能）        | 4.0             |
-| dlna.lyric_colorful         | 滚动歌词自动着色（DLNA音乐模式）             | true            |
-| dlna.lyric_highlight        | 滚动歌词颜色高亮校正（如果觉得歌词颜色太晃眼可以关掉）    | true            |
-| plugins                     | 插件配置（取决于插件）                    |                 |
-| plugin_common.kana          | 是否显示假名（DLNA音乐模式）               | true            |
-| plugin_common.translated    | 是否显示翻译（DLNA音乐模式）               | true            |
-| plugin_common.roma          | 是否显示罗马音（DLNA音乐模式）              | true            |
-| clean_exit                  | 退出点歌系统时清理缓存                    | true            |
+| 名称                                   | 含义                          | 默认值             |
+|:------------------------------------:|:---------------------------:|:---------------:|
+| debug                                | Debug模式（打印Debug信息）          | false           |
+| temp_folder                          | 缓存目录名称                      | temp            |
+| keep_login                           | 保存登录状态                      | true            |
+| auto_show_qr                         | 部署后自动打开二维码                  | true            |
+| audio.dummy_audio                    | 托管音频模式（即子组件的音频由程序统一托管）      | true            |
+| audio.allow_update_sys_vol           | 是否允许更改系统音量                  | true            |
+| audio.allow_accompaniment            | 是否允许开启实时伴奏（会同时开启托管音频）       | true            |
+| audio.use_fourier_transform          | 实时伴奏是否使用傅里叶变换（觉得卡顿可以关掉）     | true            |
+| audio.accompaniment_reduction_factor | 人声衰减系数（必须大于0，可以大于1，但不推荐大于1） | 0.9             |
+| audio.auto_reset_accompaniment       | 每首歌结束时自动关闭伴奏                | true            |
+| web.auto_debug                       | HTTP服务器自动除错功能               | true            |
+| web.port                             | HTTP服务器端口                   | 8086            |
+| web.auto_port_min                    | 自动查找HTTP端口时的下限              | 7000            |
+| web.auto_port_max                    | 自动查找HTTP端口时的上限              | 9999            |
+| web.key                              | 授权码                         | （空）             |
+| web.upload.max_upload_size           | 上传视频最大大小（单位：字节）             | -1（无限制）         |
+| web.upload.chunk_size                | 上传视频分块大小（单位：字节）             | 1048576（1MB）    |
+| web.upload.expire                    | 上传视频会话有效期（单位为时刻，1e7时刻=1s）   | 1200000000（2分钟） |
+| web.upload.clean_interval            | 清理无效会话循环周期（单位：ms）           | 10000（10s）      |
+| web.upload.flush_count               | 每次提交更改的分块数                  | 10              |
+| dlna.uuid                            | DLNA设备UUID                  | （自动生成）          |
+| dlna.ssdp_notify_interval            | SSDP广播间隔（单位：ms）             | 1000            |
+| dlna.ssdp_max_age                    | SSDP信息最大寿命                  | 66              |
+| dlna.event_interval                  | 事件广播周期（单位：ms）               | 1000            |
+| dlna.event_default_expire            | 事件订阅过期时间（单位：s）              | 900             |
+| dlna.event_max_expire                | 事件订阅最大过期时间（单位：s）            | 3600            |
+| dlna.event_notify_fails              | 事件推送最大容许连续错误次数（超过则取消订阅）     | 3               |
+| dlna.strict_permission               | 投屏权限严格模式                    | false           |
+| dlna.prevent_continue_range          | 倒数多少秒内禁止修改源路径（用于阻止连播功能）     | 4.0             |
+| dlna.lyric_colorful                  | 滚动歌词自动着色（DLNA音乐模式）          | true            |
+| dlna.lyric_highlight                 | 滚动歌词颜色高亮校正（如果觉得歌词颜色太晃眼可以关掉） | true            |
+| dlna.auto_reset_offset               | 每首歌结束时自动重置歌词偏移（DLNA音乐模式）    | true            |
+| plugins                              | 插件配置（取决于插件）                 |                 |
+| plugin_common.kana                   | 是否显示假名（DLNA音乐模式）            | true            |
+| plugin_common.translated             | 是否显示翻译（DLNA音乐模式）            | true            |
+| plugin_common.roma                   | 是否显示罗马音（DLNA音乐模式）           | true            |
+| clean_exit                           | 退出点歌系统时清理缓存                 | true            |
 
 # 5 其他
 
